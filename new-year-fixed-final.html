@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#030204" />
+  <title>Happy New Year Poo!</title>
+  <style>
+    :root { --pink:#ff2fb3; --red:#ff3155; --yellow:#fff500; --paper:#fff7fa; }
+    * { box-sizing:border-box; }
+    body {
+      margin:0; min-height:100vh; overflow-x:hidden; color:white;
+      background:radial-gradient(ellipse at center,#190713 0%,#080609 58%,#030204 100%);
+      font-family:Georgia,'Times New Roman',serif;
+      display:flex; flex-direction:column; align-items:center;
+    }
+    .hearts { position:fixed; inset:0; overflow:hidden; pointer-events:none; z-index:0; }
+    .heart {
+      position:absolute; bottom:-50px; color:var(--pink); opacity:.62;
+      animation:floatUp linear infinite;
+      text-shadow:0 0 8px currentColor,0 0 20px currentColor;
+    }
+    .heart:nth-child(3n) { color:var(--red); }
+    @keyframes floatUp {
+      from { transform:translateY(0) rotate(0); opacity:0; }
+      12% { opacity:.65; }
+      to { transform:translateY(-115vh) rotate(35deg); opacity:0; }
+    }
+
+    header { position:relative; z-index:1; width:100%; padding:34px 16px 8px; text-align:center; }
+    h1 {
+      margin:0; display:flex; align-items:center; justify-content:center;
+      gap:clamp(10px,2.5vw,30px); flex-wrap:nowrap;
+      color:var(--yellow);
+      font-size:clamp(1.5rem,5.2vw,3.6rem); line-height:1.2;
+      text-shadow:0 0 7px #ffff00,0 0 18px #ffff00,0 0 34px #ffcc00;
+    }
+    .firework {
+      flex:0 0 auto; width:clamp(34px,5.5vw,68px); aspect-ratio:1;
+      display:inline-block; border-radius:50%;
+      background:
+        radial-gradient(circle,#fffbd0 0 3%,#fff500 4% 6%,transparent 8%),
+        repeating-conic-gradient(from 0deg,transparent 0deg 7deg,#fff500 7.5deg 8.5deg,transparent 9deg 15deg);
+      -webkit-mask:radial-gradient(circle,transparent 0 8%,#000 11% 68%,transparent 73%);
+      mask:radial-gradient(circle,transparent 0 8%,#000 11% 68%,transparent 73%);
+      filter:drop-shadow(0 0 5px #fff500) drop-shadow(0 0 12px #ffcc00);
+      animation:burst 1.5s ease-in-out infinite alternate;
+    }
+    .firework:last-child { animation-delay:.75s; }
+    @keyframes burst { from { transform:scale(.82) rotate(-8deg); opacity:.72; } to { transform:scale(1.12) rotate(8deg); opacity:1; } }
+
+    .hint {
+      position:relative; z-index:1; margin:14px 12px 0; color:#ffc5e5;
+      font:14px Arial,sans-serif; letter-spacing:1.5px;
+      text-align:center; text-shadow:0 0 10px var(--pink);
+    }
+
+    /* The scene reserves room above the envelope for the expanded letter. */
+    .scene {
+      position:relative; z-index:1; width:min(94vw,650px);
+      min-height:610px; display:flex; justify-content:center; align-items:flex-start;
+      padding-top:185px; perspective:1100px;
+    }
+    .envelope-button {
+      position:relative; display:block; flex:0 0 auto;
+      width:min(82vw,440px); height:270px;
+      border:0; padding:0; background:transparent; cursor:pointer;
+      filter:drop-shadow(0 0 14px #ff2b91aa);
+      transition:filter .3s ease;
+      -webkit-tap-highlight-color:transparent;
+    }
+    .envelope-button:hover { filter:drop-shadow(0 0 24px #ff2b91); }
+    .envelope {
+      position:absolute; inset:0; z-index:3;
+      background:linear-gradient(145deg,#ff9dce,#e83c91 65%,#a91556);
+      border:2px solid #ffb6dc; border-radius:9px; overflow:visible;
+      box-shadow:inset 0 0 22px #7a093d66,0 0 20px #ff2b9155;
+    }
+    .envelope::before {
+      content:''; position:absolute; inset:0; z-index:2; border-radius:7px;
+      background:
+        linear-gradient(32deg,transparent 49.5%,#ffacd5 50%,transparent 50.7%),
+        linear-gradient(-32deg,transparent 49.5%,#ffacd5 50%,transparent 50.7%);
+      opacity:.8; pointer-events:none;
+    }
+    .flap {
+      position:absolute; z-index:5; top:-1px; left:0; width:100%; height:57%;
+      transform-origin:top; background:linear-gradient(145deg,#ffc0e0,#ee559f);
+      clip-path:polygon(0 0,100% 0,50% 100%);
+      border-top:2px solid #ffd0e7; transition:transform .85s ease;
+    }
+    .seal {
+      position:absolute; z-index:6; top:43%; left:50%; transform:translate(-50%,-50%);
+      width:66px; height:66px; border-radius:50%; display:grid; place-items:center;
+      color:white; font:34px Arial,sans-serif;
+      background:radial-gradient(circle at 35% 30%,#ff8aa8,#c60046 70%);
+      border:2px solid #ffc0d7; box-shadow:0 0 14px #ff1f66;
+      transition:opacity .25s ease;
+    }
+    .letter {
+      position:absolute; z-index:2; left:5%; bottom:12px; width:90%;
+      height:220px; padding:24px 24px 28px; overflow:auto;
+      color:#5a1838; background:linear-gradient(#fffafd,var(--paper));
+      border:1px solid #ffd5e6; border-radius:5px;
+      box-shadow:0 0 22px #ff8cc477; text-align:left;
+      transform:translateY(0);
+      transition:transform 1s cubic-bezier(.2,.75,.25,1) .25s,height 1s ease .25s;
+      scrollbar-color:#ed83b5 #fff0f6;
+      scrollbar-width:thin;
+    }
+    .letter h2 { margin:0 0 14px; text-align:center; color:#d51b70; font-size:22px; }
+    .letter-content { white-space:pre-wrap; overflow-wrap:anywhere; font:16px/1.65 Georgia,serif; }
+    .letter-content:empty::before { content:'Your letter goes here...'; color:#c28aa6; font-style:italic; }
+
+    .scene.open .letter {
+      z-index:4; height:min(430px,58vh); transform:translateY(-285px);
+      transition-delay:.25s;
+    }
+    .scene.open .flap { transform:rotateX(180deg); z-index:1; }
+    .scene.open .seal { opacity:0; pointer-events:none; }
+    .scene.open .envelope-button { cursor:default; }
+    .scene.open .hint { opacity:0; }
+
+    .footer {
+      position:relative; z-index:1; margin:0 12px 28px; color:#e9a2c7;
+      font:12px Arial,sans-serif; letter-spacing:1px; text-align:center;
+    }
+
+    @media (max-width:600px) {
+      header { padding-top:26px; }
+      h1 { gap:8px; font-size:clamp(1.35rem,6vw,2.2rem); }
+      .firework { width:clamp(27px,7vw,42px); }
+      .hint { font-size:11px; letter-spacing:1px; margin-top:12px; }
+      .scene { min-height:570px; padding-top:165px; }
+      .envelope-button { width:min(86vw,390px); height:235px; }
+      .letter { padding:19px 16px 24px; }
+      .letter h2 { font-size:20px; }
+      .letter-content { font-size:15px; line-height:1.55; }
+      .scene.open .letter { height:min(400px,58vh); transform:translateY(-255px); }
+    }
+    @media (max-width:360px) {
+      h1 { font-size:1.25rem; gap:5px; }
+      .firework { width:24px; }
+      .scene { padding-top:150px; }
+      .scene.open .letter { transform:translateY(-235px); }
+    }
+    @media (prefers-reduced-motion:reduce) {
+      *,*::before,*::after { animation-duration:.01ms !important; animation-iteration-count:1 !important; scroll-behavior:auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts" aria-hidden="true" id="hearts"></div>
+  <header>
+    <h1><span class="firework" aria-hidden="true"></span><span>Happy New Year Poo !</span><span class="firework" aria-hidden="true"></span></h1>
+  </header>
+  <p class="hint" id="hint">A LITTLE NEW YEAR SURPRISE FOR YOU ♡</p>
+
+  <main class="scene" id="scene">
+    <button class="envelope-button" id="openEnvelope" aria-label="Open your New Year letter" aria-expanded="false">
+      <div class="letter">
+        <h2>To my Poo ♡</h2>
+        <div class="letter-content" id="letterText"></div>
+      </div>
+      <div class="envelope"><div class="flap"></div><div class="seal">💋</div></div>
+    </button>
+  </main>
+
+  <p class="footer">MADE WITH LOVE, JUST FOR YOU ♡</p>
+
+  <script>
+    // ✨ YOUR PERSONAL LETTER — preserved from your uploaded file ✨
+    const myLetter = `
+Dear Poo,
+
+  Happy New Year, Poo! It's already a new year! :)
+  Lots of big changes happened to us this year! And we definitely went though another very interesting(?) year haha
+  Nevertheless, I am beyond grateful to be able to walk into the new year with you. It truly is a great feeling to 
+  flip to the new chapter with the person I am picturing a forever with. I feel like I say the same thing every time 
+  I write letters to you, but the more I repeat it, the more I mean it. So, I 'll try to keep it nice and simple XD
+  
+  1. It's been such a rollercoaster for you this year, but even through the ups and downs, I am proud of you for
+  pulling through. I am so proud of you for always praying, having a strong faith in God, and walking the path He made
+  for you WITH your strong faith in Him. I am so proud of you for graduating with a bachelor's degree in Computer Science. 
+  I am so proud of you for getting a new job, and pushing through all the stress that you have been going through the past
+  few weeks. 
+
+  2. Thank you for another amazing year babe. Thank you for all the time and money and effort you spent on our relationship,
+  and on me. Thank you for putting up with me and dealing with my psychotic (?) side all the time. Thank you for being so 
+  very patient with me. Thank you for helping me get back up every time I fell in life. Thank you for listening to me vent.
+  Thank you for dealing with my childish side, my foolishness, and my annoying side. Thank you for understanding me.
+  Thank you for your words of affirmations, they really do mean a lot to me.
+
+  3. I apologize for ever making you feel upset in any way throughout this year. I apologize for all the times I have tested
+  your patience. I apologize for all the times I wasted your money. I apologize for all the times I wasted your time.
+  I apologize for always making you drive so far to drop me off in my neighborhood. I apologize for not being the best girlfriend.
+  I apologize for all the hurtful words I have said, mean things I said, inconsiderate things I have said this year. 
+  I apologize for not being able to help when you needed it. I apologize for not listening all the time. I apologize for being stupid.
+
+  You really deserve nothing but the best my love. I hope and pray for nothing but success for you. 
+  You deserve the world. You deserve it. You work so hard for the goal you have, and I see it. I see you working really hard,
+  I see you pushing through the hard times, I see you walking with God. You never fail to inspire me with your actions.
+  This year has been so crazy for the both of us. And I really and truly want to thank you for dealing with my dumbahh for another
+  whole year. The next 6 months might be very tough for the both of us, but I know deep down in my heart that everything will go well.
+  As we both start the new chapter, I pray that we can both grow much stronger in faith, and put our entire focus on God and what He
+  has planned out for us. I pray that next year, we can grow mentally, emotionally, and financially as well. I pray that next year 
+  brings us much more joy and laughter. 
+
+  I love you Poo! <3
+  Cheers to a Happy New Year! <3
+
+  Love,
+  Best GF Ever -> Ellen
+
+    `;
+
+    document.getElementById('letterText').textContent = myLetter.trim();
+
+    // Floating neon hearts in the background
+    const hearts = document.getElementById('hearts');
+    for (let i = 0; i < 32; i++) {
+      const heart = document.createElement('span');
+      heart.className = 'heart';
+      heart.textContent = Math.random() > 0.5 ? '♥' : '♡';
+      heart.style.left = Math.random() * 100 + '%';
+      heart.style.fontSize = (12 + Math.random() * 25) + 'px';
+      heart.style.animationDuration = (9 + Math.random() * 13) + 's';
+      heart.style.animationDelay = (-Math.random() * 20) + 's';
+      hearts.appendChild(heart);
+    }
+
+    const scene = document.getElementById('scene');
+    const openButton = document.getElementById('openEnvelope');
+    openButton.addEventListener('click', () => {
+      scene.classList.add('open');
+      openButton.setAttribute('aria-expanded', 'true');
+      openButton.disabled = true;
+      document.getElementById('hint').style.opacity = '0';
+    });
+  </script>
+</body>
+</html>
